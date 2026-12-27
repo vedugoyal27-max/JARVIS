@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="Meet JARVIS — a local, voice-controlled desktop assistant powered by Ollama.">
+  <title>JARVIS — Your desktop, at your command</title>
+  <style>
+    :root{--bg:#07111f;--panel:#0d1b2d;--panel2:#10243a;--text:#eef6ff;--muted:#9bb0c8;--cyan:#62d9f5;--line:#20364d}
+    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:radial-gradient(ellipse at 75% 5%,#12304a 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.6 Inter,Segoe UI,Arial,sans-serif}
+    a{color:inherit;text-decoration:none}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}
+    header{display:flex;align-items:center;justify-content:space-between;padding:24px 0}
+    .brand{font-weight:800;letter-spacing:.22em;font-size:15px}.brand span{color:var(--cyan)}
+    nav{display:flex;gap:26px;color:var(--muted);font-size:14px}nav a:hover{color:var(--cyan)}
+    .hero{padding:88px 0 76px;display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center}
+    .eyebrow{color:var(--cyan);text-transform:uppercase;letter-spacing:.2em;font-size:12px;font-weight:700}
+    h1{font-size:clamp(44px,7vw,76px);line-height:1.03;letter-spacing:-.045em;margin:18px 0}
+    h1 em{font-style:normal;color:var(--cyan)} .lead{font-size:19px;color:var(--muted);max-width:620px}
+    .actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}
+    .btn{display:inline-flex;padding:13px 20px;border-radius:10px;font-weight:700;border:1px solid var(--line);transition:.2s}
+    .primary{background:var(--cyan);color:#03111c;border-color:var(--cyan)}.btn:hover{transform:translateY(-2px)}
+    .secondary{background:#0d1b2d}
+    .visual{border:1px solid #24435d;background:linear-gradient(145deg,#102941,#081523);border-radius:24px;padding:26px;box-shadow:0 25px 80px #0007;position:relative;overflow:hidden}
+    .visual:before{content:"";position:absolute;width:260px;height:260px;border:1px solid #62d9f533;border-radius:50%;right:-80px;top:-80px;box-shadow:0 0 0 25px #62d9f50a,0 0 0 55px #62d9f508}
+    .orb{height:220px;display:grid;place-items:center;position:relative}
+    .ring{width:150px;height:150px;border:1px solid var(--cyan);border-radius:50%;display:grid;place-items:center;box-shadow:0 0 35px #62d9f544,inset 0 0 30px #62d9f522}
+    .ring:before,.ring:after{content:"";position:absolute;border:1px solid #62d9f577;border-radius:50%;width:190px;height:190px}
+    .ring:after{width:225px;height:225px;border-color:#62d9f533}
+    .core{width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,#e6fbff,#62d9f5 45%,#137caa 75%);box-shadow:0 0 40px #62d9f5aa}
+    .terminal{background:#06101b;border:1px solid #20364d;border-radius:12px;padding:16px;color:#b9d5e8;font:13px/1.8 Consolas,monospace;position:relative}
+    .terminal b{color:var(--cyan);font-weight:500}.dot{display:inline-block;width:7px;height:7px;background:#62d9f5;border-radius:50%;margin-right:8px}
+    section{padding:64px 0}.section-title{font-size:clamp(28px,4vw,42px);line-height:1.15;margin:0 0 12px}.sub{color:var(--muted);max-width:650px;margin:0 0 30px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .card{background:linear-gradient(160deg,var(--panel),#091625);border:1px solid var(--line);border-radius:16px;padding:23px}
+    .ico{font-size:24px;color:var(--cyan)}.card h3{margin:10px 0 6px}.card p{margin:0;color:var(--muted);font-size:14px}
+    .how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:step}
+    .step{border-left:2px solid var(--cyan);padding:5px 0 5px 18px}.step small{color:var(--cyan);letter-spacing:.12em;text-transform:uppercase}
+    .step h3{margin:7px 0}.step p{color:var(--muted);margin:0;font-size:14px}
+    .callout{background:linear-gradient(120deg,#0e2a40,#0b1b2b);border:1px solid #28516a;border-radius:20px;padding:34px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+    .callout p{color:var(--muted);margin:6px 0 0}.callout h2{margin:0;font-size:28px}
+    footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:20px}
+    @media(max-width:760px){nav{gap:12px;font-size:12px}.hero{grid-template-columns:1fr;padding:55px 0}.grid,.how{grid-template-columns:1fr}.visual{max-width:520px}.callout{display:block}.callout .btn{margin-top:18px}}
+    @media(max-width:440px){nav a:nth-child(2){display:none}.wrap{width:min(100% - 28px,1120px)}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#">Designed by <span>Vedant Goyal</span></a>
+      <nav><a href="#features">Features</a><a href="#how">How it works</a><a href="#about">About</a></nav>
+    </header>
+    <main>
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Your personal desktop assistant</div>
+          <h1>Your desktop.<br><em>Your command.</em></h1>
+          <p class="lead">Meet JARVIS: a voice-controlled Windows assistant that can talk with you, answer questions using a local AI model, and launch desktop applications with simple spoken commands.</p>
+          <div class="actions">
+            <a class="btn primary" href="#how">Explore the project</a>
+            <a class="btn secondary" href="#features">Discover features</a>
+          </div>
+        </div>
+        <div class="visual" aria-label="JARVIS interface illustration">
+          <div class="orb"><div class="ring"><div class="core"></div></div></div>
+          <div class="terminal"><span class="dot"></span><b>JARVIS SYSTEM</b><br>&gt; Voice interface ready<br>&gt; Local AI: Gemma 3 4B<br>&gt; Awaiting your command<span style="color:#62d9f5">_</span></div>
+        </div>
+      </div>
+      <section id="features">
+        <div class="eyebrow">Built for your workflow</div>
+        <h2 class="section-title">A smarter way to use your PC.</h2>
+        <p class="sub">A personal desktop project focused on practical voice interaction, local AI, and quick access to the tools you use every day.</p>
+        <div class="grid">
+          <article class="card"><div class="ico">◉</div><h3>Voice control</h3><p>Use a push-to-talk key to give spoken commands without typing.</p></article>
+          <article class="card"><div class="ico">✦</div><h3>Local AI with Ollama</h3><p>Connects to the Gemma 3 4B model running locally through Ollama.</p></article>
+          <article class="card"><div class="ico">⌘</div><h3>Launch applications</h3><p>Ask JARVIS to open supported Windows apps and discoverable Start Menu shortcuts.</p></article>
+          <article class="card"><div class="ico">◖</div><h3>Spoken responses</h3><p>Uses the installed Microsoft David desktop voice for spoken replies.</p></article>
+          <article class="card"><div class="ico">▣</div><h3>Personal memory</h3><p>Keeps a small local profile file alongside the assistant script.</p></article>
+          <article class="card"><div class="ico">⌁</div><h3>Simple controls</h3><p>Designed around a straightforward keyboard shortcut and concise commands.</p></article>
+        </div>
+      </section>
+      <section id="how">
+        <div class="eyebrow">Getting started</div>
+        <h2 class="section-title">Bring JARVIS to your desktop.</h2>
+        <p class="sub">The current project is a Windows Python prototype. These are the main pieces needed to run it.</p>
+        <div class="how">
+          <div class="step"><small>Step 01</small><h3>Prepare Windows</h3><p>Use Windows 10/11, Python 3.12 or 3.13, a working microphone, and Microsoft David if available.</p></div>
+          <div class="step"><small>Step 02</small><h3>Install the engine</h3><p>Install Python, Ollama, FLAC, then run Setup.bat. Pull the Gemma 3 4B model with ollama pull gemma3:4b.</p></div>
+          <div class="step"><small>Step 03</small><h3>Run and speak</h3><p>Start JARVIS with Run JARVIS.bat, press Fn + F8 (or F8), and speak your command.</p></div>
+        </div>
+      </section>
+      <section id="about">
+        <div class="callout">
+          <div><h2>A personal project, built to grow.</h2><p>JARVIS is an evolving desktop-assistant experiment. More integrations and improvements can be added over time.</p></div>
+          <a class="btn primary" href="#how">View setup steps</a>
+        </div>
+      </section>
+    </main>
+    <footer><span>© <span id="year"></span> J.A.R.V.I.S. Desktop Assistant</span><span>Independent personal project · Not affiliated with Marvel or OpenAI</span></footer>
+  </div>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
