@@ -1,4 +1,4 @@
- <!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -8,18 +8,26 @@
   <title>JARVIS — Your desktop, at your command</title>
   <style>
     :root{--bg:#07111f;--panel:#0d1b2d;--panel2:#10243a;--text:#eef6ff;--muted:#9bb0c8;--cyan:#62d9f5;--line:#20364d}
-    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:radial-gradient(ellipse at 75% 5%,#12304a 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.6 Inter,Segoe UI,Arial,sans-serif}
-    a{color:inherit;text-decoration:none}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}
-    header{display:flex;align-items:center;justify-content:space-between;padding:24px 0}
-    .brand{font-weight:800;letter-spacing:.22em;font-size:15px}.brand span{color:var(--cyan)}
-    nav{display:flex;gap:26px;color:var(--muted);font-size:14px}nav a:hover{color:var(--cyan)}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:radial-gradient(ellipse at 75% 5%,#12304a 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.6 Inter,Segoe UI,Arial,sans-serif}
+    a{color:inherit;text-decoration:none}
+    .wrap{width:min(1120px,calc(100% - 40px));margin:auto}
+    header{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+    .brand{display:flex;align-items:center;gap:13px;font-weight:800;letter-spacing:.12em;font-size:15px}
+    .brand span{color:var(--cyan)}
+    .jarvis-logo{width:54px;height:54px;object-fit:contain;border-radius:50%;filter:drop-shadow(0 0 10px #62d9f577)}
+    nav{display:flex;gap:26px;color:var(--muted);font-size:14px}
+    nav a:hover{color:var(--cyan)}
     .hero{padding:88px 0 76px;display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center}
     .eyebrow{color:var(--cyan);text-transform:uppercase;letter-spacing:.2em;font-size:12px;font-weight:700}
     h1{font-size:clamp(44px,7vw,76px);line-height:1.03;letter-spacing:-.045em;margin:18px 0}
-    h1 em{font-style:normal;color:var(--cyan)} .lead{font-size:19px;color:var(--muted);max-width:620px}
+    h1 em{font-style:normal;color:var(--cyan)}
+    .lead{font-size:19px;color:var(--muted);max-width:620px}
     .actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}
     .btn{display:inline-flex;padding:13px 20px;border-radius:10px;font-weight:700;border:1px solid var(--line);transition:.2s}
-    .primary{background:var(--cyan);color:#03111c;border-color:var(--cyan)}.btn:hover{transform:translateY(-2px)}
+    .primary{background:var(--cyan);color:#03111c;border-color:var(--cyan)}
+    .btn:hover{transform:translateY(-2px)}
     .secondary{background:#0d1b2d}
     .visual{border:1px solid #24435d;background:linear-gradient(145deg,#102941,#081523);border-radius:24px;padding:26px;box-shadow:0 25px 80px #0007;position:relative;overflow:hidden}
     .visual:before{content:"";position:absolute;width:260px;height:260px;border:1px solid #62d9f533;border-radius:50%;right:-80px;top:-80px;box-shadow:0 0 0 25px #62d9f50a,0 0 0 55px #62d9f508}
@@ -29,25 +37,48 @@
     .ring:after{width:225px;height:225px;border-color:#62d9f533}
     .core{width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,#e6fbff,#62d9f5 45%,#137caa 75%);box-shadow:0 0 40px #62d9f5aa}
     .terminal{background:#06101b;border:1px solid #20364d;border-radius:12px;padding:16px;color:#b9d5e8;font:13px/1.8 Consolas,monospace;position:relative}
-    .terminal b{color:var(--cyan);font-weight:500}.dot{display:inline-block;width:7px;height:7px;background:#62d9f5;border-radius:50%;margin-right:8px}
-    section{padding:64px 0}.section-title{font-size:clamp(28px,4vw,42px);line-height:1.15;margin:0 0 12px}.sub{color:var(--muted);max-width:650px;margin:0 0 30px}
+    .terminal b{color:var(--cyan);font-weight:500}
+    .dot{display:inline-block;width:7px;height:7px;background:#62d9f5;border-radius:50%;margin-right:8px}
+    section{padding:64px 0}
+    .section-title{font-size:clamp(28px,4vw,42px);line-height:1.15;margin:0 0 12px}
+    .sub{color:var(--muted);max-width:650px;margin:0 0 30px}
     .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
     .card{background:linear-gradient(160deg,var(--panel),#091625);border:1px solid var(--line);border-radius:16px;padding:23px}
-    .ico{font-size:24px;color:var(--cyan)}.card h3{margin:10px 0 6px}.card p{margin:0;color:var(--muted);font-size:14px}
-    .how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:step}
-    .step{border-left:2px solid var(--cyan);padding:5px 0 5px 18px}.step small{color:var(--cyan);letter-spacing:.12em;text-transform:uppercase}
-    .step h3{margin:7px 0}.step p{color:var(--muted);margin:0;font-size:14px}
+    .ico{font-size:24px;color:var(--cyan)}
+    .card h3{margin:10px 0 6px}
+    .card p{margin:0;color:var(--muted);font-size:14px}
+    .how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .step{border-left:2px solid var(--cyan);padding:5px 0 5px 18px}
+    .step small{color:var(--cyan);letter-spacing:.12em;text-transform:uppercase}
+    .step h3{margin:7px 0}
+    .step p{color:var(--muted);margin:0;font-size:14px}
     .callout{background:linear-gradient(120deg,#0e2a40,#0b1b2b);border:1px solid #28516a;border-radius:20px;padding:34px;display:flex;align-items:center;justify-content:space-between;gap:24px}
-    .callout p{color:var(--muted);margin:6px 0 0}.callout h2{margin:0;font-size:28px}
+    .callout p{color:var(--muted);margin:6px 0 0}
+    .callout h2{margin:0;font-size:28px}
     footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:20px}
-    @media(max-width:760px){nav{gap:12px;font-size:12px}.hero{grid-template-columns:1fr;padding:55px 0}.grid,.how{grid-template-columns:1fr}.visual{max-width:520px}.callout{display:block}.callout .btn{margin-top:18px}}
-    @media(max-width:440px){nav a:nth-child(2){display:none}.wrap{width:min(100% - 28px,1120px)}}
+    @media(max-width:760px){
+      nav{gap:12px;font-size:12px}
+      .hero{grid-template-columns:1fr;padding:55px 0}
+      .grid,.how{grid-template-columns:1fr}
+      .visual{max-width:520px}
+      .callout{display:block}
+      .callout .btn{margin-top:18px}
+    }
+    @media(max-width:440px){
+      nav a:nth-child(2){display:none}
+      .wrap{width:min(100% - 28px,1120px)}
+      .jarvis-logo{width:44px;height:44px}
+      .brand{font-size:12px}
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <a class="brand" href="#">Designed by <span>Vedant Goyal</span></a>
+      <a class="brand" href="#">
+        <img class="jarvis-logo" src="ac66dad71fd575dfecb76d281222d47a.jpg" alt="JARVIS Logo">
+        <span>Designed by Vedant Goyal</span>
+      </a>
       <nav><a href="#features">Features</a><a href="#how">How it works</a><a href="#about">About</a></nav>
     </header>
     <main>
@@ -85,20 +116,5 @@
         <p class="sub">Download the Windows desktop package, build the app on your PC, then connect it to Ollama for local AI.</p>
         <div class="how">
           <div class="step"><small>Step 01</small><h3>Download the app</h3><p>Get the JARVIS Command Center Windows package from this page and extract the ZIP.</p></div>
-          <div class="step"><small>Step 02</small><h3>Build on Windows</h3><p>Install Python, Ollama, Gemma 3 4B and FLAC, then run Build JARVIS.bat.</p></div>
-          <div class="step"><small>Step 03</small><h3>Launch JARVIS</h3><p>Open dist\JARVIS\JARVIS.exe. Press Fn + F8 to speak to your assistant.</p></div>
-        </div>
-      </section>
-      <section id="about">
-        <div class="callout">
-          <div><h2>A personal project, built to grow.</h2><p>JARVIS is an evolving desktop-assistant experiment. More integrations and improvements can be added over time.</p></div>
-          <a class="btn primary" href="JARVIS_Command_Center_Windows.zip" download>Download Windows App</a>
-        </div>
-      </section>
-    </main>
-    <footer><span>© <span id="year"></span> J.A.R.V.I.S. Desktop Assistant</span><span>Independent personal project · Not affiliated with Marvel or OpenAI</span></footer>
-  </div>
-  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
-</body>
-</html>
+          <div class="step"><small>Step 02</small><h3>Build on Windows</h3><p>Install Python, Ollama, Gemma 3 4
 
