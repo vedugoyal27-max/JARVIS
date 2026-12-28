@@ -38,7 +38,8 @@ button{cursor:pointer}button:hover{border-color:var(--cyan)}
 <header><a href="./">JARVIS</a><span id="status" role="status">Not connected</span></header>
 <main>
  <section class="core">
-  <button id="orb">Speak</button>
+  <button id="orb">Turn on mic</button>
+  <p id="heard" role="status" style="color:var(--mute);text-align:center;min-height:3em"></p>
   <div class="quick">
    <button data-c="what time is it">Tell the time</button>
    <button data-c="open file explorer">Open File Explorer</button>
@@ -60,7 +61,7 @@ const $=id=>document.getElementById(id), orb=$('orb');
 let key='', busy=false;
 try{key=localStorage.getItem('jarvisKey')||''}catch(e){}
 function say(who,text){const d=document.createElement('div');d.className=who;d.textContent=text;$('log').append(d);$('log').scrollTop=1e9}
-function state(s){orb.dataset.s=s;orb.textContent={listening:'Listening',thinking:'Thinking'}[s]||'Speak'}
+function state(s){orb.dataset.s=s;orb.textContent={listening:'Listening',thinking:'Thinking'}[s]||(on?'Say “Hey Jarvis”':'Turn on mic')}
 async function call(body){
  const r=await fetch('http://127.0.0.1:8765/',{method:body?'POST':'GET',targetAddressSpace:'loopback',
   headers:{'X-Jarvis-Key':key,'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
@@ -69,29 +70,50 @@ async function call(body){
 }
 async function connect(){
  try{const s=await call();$('status').textContent=s.ollama?'Connected to your PC':'Connected, but Ollama or the model is not ready';
-  $('pair').hidden=true;try{localStorage.setItem('jarvisKey',key)}catch(e){}}
+  $('pair').hidden=true;if(SR&&!on)toggle();try{localStorage.setItem('jarvisKey',key)}catch(e){}}
  catch(e){$('status').textContent=e.message.includes('key')?e.message:'Cannot reach your PC. Is the bridge running?';$('pair').hidden=false}
 }
 async function run(command){
  if(busy||!command)return;busy=true;say('you',command);state('thinking');
- try{const {reply}=await call({command});say('jarvis',reply);speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(reply);u.voice=speechSynthesis.getVoices().find(v=>v.name.includes('David'))||null;speechSynthesis.speak(u)}
+ try{const {reply}=await call({command});say('jarvis',reply);speak(reply)}
  catch(e){say('jarvis','I could not reach your PC.');connect()}
  busy=false;state('');
 }
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec;
-function listen(){
- if(!SR)return say('jarvis','Voice input needs Chrome or Edge. You can type instead.');
- if(busy||orb.dataset.s==='listening')return;
- speechSynthesis.cancel();rec=new SR();rec.lang='en-US';
- rec.onresult=e=>run(e.results[0][0].transcript.replace(/[.?!]$/,''));
- rec.onerror=e=>say('jarvis','I did not catch that ('+e.error+').');
- rec.onend=()=>{if(!busy)state('')};
- state('listening');rec.start();
+const WAKE=/^\W*(?:(?:hey|hay|hi|a|ok|okay)[\s,]+)?(?:jarvis|jervis|jarves|jarvi's)\b[\s,.!?]*(.*)/i;
+const show=t=>{$('heard').textContent=t};
+let on=false, rec=null, speaking=false, awake=0;
+function speak(text){
+ speaking=true;if(rec)rec.abort();speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);u.voice=speechSynthesis.getVoices().find(v=>v.name.includes('David'))||null;speechSynthesis.speak(u);
 }
-orb.onclick=listen;
-addEventListener('keydown',e=>{if(e.key==='F8'){e.preventDefault();listen()}});
+function hear(text){
+ const m=text.match(WAKE);
+ let command=m?m[1]:Date.now()<awake?text:null;
+ if(command===null)return;
+ command=command.trim().replace(/[.?!]$/,'');
+ if(command){awake=0;run(command)}
+ else{awake=Date.now()+8000;say('jarvis','Yes, Sir?');speak('Yes, Sir?')}
+}
+function startMic(){
+ if(!on||rec||busy||speaking)return;
+ const r=rec=new SR();r.lang='en-IN';r.continuous=true;r.interimResults=true;
+ r.onaudiostart=()=>show('Microphone is open. Waiting for speech.');
+ r.onresult=e=>{if(!on||speaking||busy)return;for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;show('Heard: '+t);if(e.results[i].isFinal)hear(t)}};
+ r.onerror=e=>{if(!['aborted','no-speech'].includes(e.error))show('Microphone problem: '+e.error);if(['not-allowed','service-not-allowed','audio-capture'].includes(e.error)){on=false;say('jarvis','I cannot use the microphone. Allow it in your browser, then click the circle.')}};
+ r.onend=()=>{rec=null};
+ r.start();
+}
+function toggle(){
+ if(!SR)return say('jarvis','Voice input needs Chrome or Edge. You can type instead.');
+ on=!on;awake=0;show('');if(!on&&rec)rec.abort();startMic();state('');
+}
+setInterval(()=>{
+ if(speaking&&!speechSynthesis.speaking&&!speechSynthesis.pending){speaking=false;if(awake)awake=Date.now()+8000}
+ startMic();if(!busy)state(Date.now()<awake?'listening':'');
+},500);
+orb.onclick=toggle;
+addEventListener('keydown',e=>{if(e.key==='F8'){e.preventDefault();toggle()}});
 $('pair').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();connect()};
 $('send').onsubmit=e=>{e.preventDefault();run($('cmd').value.trim());$('cmd').value=''};
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>run(b.dataset.c));
@@ -99,3 +121,4 @@ if(key)connect();
 </script>
 </body>
 </html>
+
