@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS interface</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06121f;--line:#17384f;--cyan:#4fe3f5;--text:#e3f5fc;--mute:#86a9bd;--amber:#ffc46b}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.6 Sora,"Segoe UI",sans-serif;height:100dvh;display:grid;grid-template-rows:auto 1fr}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;border-bottom:1px solid var(--line)}
+header a{color:var(--text);text-decoration:none;font-weight:600}
+#status{color:var(--mute);font-size:13px}
+main{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.3fr);min-height:0}
+.core{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;border-right:1px solid var(--line)}
+#orb{width:min(240px,56vw);aspect-ratio:1;border-radius:50%;cursor:pointer;color:var(--cyan);font:300 20px Sora,sans-serif;
+ border:2px solid var(--cyan);background:radial-gradient(circle,#0e3d57 0 34%,transparent 35% 47%,#0b2a41 48% 49%,transparent 50%);box-shadow:0 0 40px #4fe3f533,inset 0 0 40px #4fe3f522}
+#orb[data-s=listening]{border-color:var(--amber);color:var(--amber);animation:p 1s infinite alternate}
+#orb[data-s=thinking]{border-style:dashed;animation:s 6s linear infinite}
+@keyframes p{to{transform:scale(1.05)}}@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#orb{animation:none!important}}
+.quick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button,input{font:inherit;border-radius:8px;border:1px solid var(--line);background:#0a1e30;color:var(--text);padding:8px 14px}
+button{cursor:pointer}button:hover{border-color:var(--cyan)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.talk{display:flex;flex-direction:column;min-height:0;padding:20px 24px;gap:12px}
+#log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.you{align-self:flex-end;background:#10304a;padding:8px 14px;border-radius:14px 14px 2px 14px;max-width:85%}
+.jarvis{border-left:2px solid var(--cyan);padding-left:14px;white-space:pre-wrap;max-width:65ch}
+.row{display:flex;gap:8px}.row input{flex:1;min-width:0}
+#pair{border:1px solid var(--amber);border-radius:10px;padding:14px;display:grid;gap:8px}
+#pair[hidden]{display:none}
+@media (max-width:720px){body{height:auto;min-height:100dvh}main{grid-template-columns:1fr}.core{border:0}.talk{height:70dvh}}
+</style>
+</head>
+<body>
+<header><a href="./">JARVIS</a><span id="status" role="status">Not connected</span></header>
+<main>
+ <section class="core">
+  <button id="orb">Speak</button>
+  <div class="quick">
+   <button data-c="what time is it">Tell the time</button>
+   <button data-c="open file explorer">Open File Explorer</button>
+   <button data-c="open chrome">Open Chrome</button>
+   <button data-c="open spotify">Open Spotify</button>
+  </div>
+ </section>
+ <section class="talk">
+  <form id="pair">
+   <span>Run <b>python jarvis_bridge.py</b> on your PC, then paste the pairing key it shows. Allow local access if your browser asks.</span>
+   <div class="row"><input id="key" type="password" placeholder="Pairing key" aria-label="Pairing key"><button>Connect</button></div>
+  </form>
+  <div id="log" aria-live="polite"></div>
+  <form class="row" id="send"><input id="cmd" placeholder="Ask anything, or type “open notepad”" aria-label="Command" autocomplete="off"><button>Send</button></form>
+ </section>
+</main>
+<script>
+const $=id=>document.getElementById(id), orb=$('orb');
+let key='', busy=false;
+try{key=localStorage.getItem('jarvisKey')||''}catch(e){}
+function say(who,text){const d=document.createElement('div');d.className=who;d.textContent=text;$('log').append(d);$('log').scrollTop=1e9}
+function state(s){orb.dataset.s=s;orb.textContent={listening:'Listening',thinking:'Thinking'}[s]||'Speak'}
+async function call(body){
+ const r=await fetch('http://127.0.0.1:8765/',{method:body?'POST':'GET',targetAddressSpace:'loopback',
+  headers:{'X-Jarvis-Key':key,'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
+ if(r.status===403)throw Error('That pairing key was not accepted.');
+ return r.json();
+}
+async function connect(){
+ try{const s=await call();$('status').textContent=s.ollama?'Connected to your PC':'Connected, but Ollama or the model is not ready';
+  $('pair').hidden=true;try{localStorage.setItem('jarvisKey',key)}catch(e){}}
+ catch(e){$('status').textContent=e.message.includes('key')?e.message:'Cannot reach your PC. Is the bridge running?';$('pair').hidden=false}
+}
+async function run(command){
+ if(busy||!command)return;busy=true;say('you',command);state('thinking');
+ try{const {reply}=await call({command});say('jarvis',reply);speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(reply);u.voice=speechSynthesis.getVoices().find(v=>v.name.includes('David'))||null;speechSynthesis.speak(u)}
+ catch(e){say('jarvis','I could not reach your PC.');connect()}
+ busy=false;state('');
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec;
+function listen(){
+ if(!SR)return say('jarvis','Voice input needs Chrome or Edge. You can type instead.');
+ if(busy||orb.dataset.s==='listening')return;
+ speechSynthesis.cancel();rec=new SR();rec.lang='en-US';
+ rec.onresult=e=>run(e.results[0][0].transcript.replace(/[.?!]$/,''));
+ rec.onerror=e=>say('jarvis','I did not catch that ('+e.error+').');
+ rec.onend=()=>{if(!busy)state('')};
+ state('listening');rec.start();
+}
+orb.onclick=listen;
+addEventListener('keydown',e=>{if(e.key==='F8'){e.preventDefault();listen()}});
+$('pair').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();connect()};
+$('send').onsubmit=e=>{e.preventDefault();run($('cmd').value.trim());$('cmd').value=''};
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>run(b.dataset.c));
+if(key)connect();
+</script>
+</body>
+</html>
